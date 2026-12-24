@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>واجهة البائع — الاستعلام والأسعار</title>
+  <style>
+    :root {
+      --navy: #1f4e78;
+      --navy-dark: #133350;
+      --teal: #1b6b5c;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --green-bg: #dcfce7;
+      --green-text: #166534;
+      --amber-bg: #fef3c7;
+      --amber-text: #92400e;
+      --red-bg: #fee2e2;
+      --red-text: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 16px 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 18px auto;
+      padding: 0 14px 32px;
+    }
+    .search-box {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      border: 2px solid var(--teal);
+    }
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+      background: transparent;
+    }
+    .search-box button {
+      background: #e2e8f0;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .search-box button:hover { background: #cbd5e1; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 780px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      border: 1px solid var(--border);
+    }
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .badge-green { background: var(--green-bg); color: var(--green-text); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+    .badge-red { background: var(--red-bg); color: var(--red-text); }
+    .badge-gray { background: #e2e8f0; color: #334155; }
+
+    .kv-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 480px) {
+      .kv-list { grid-template-columns: 1fr; }
+    }
+    .kv-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kv-item.full { grid-column: 1 / -1; }
+    .kv-item.highlight {
+      background: #ecfdf5;
+      border-color: #a7f3d0;
+    }
+    .kv-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .kv-val {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .calc-group {
+      margin-bottom: 12px;
+    }
+    .calc-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .calc-group input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: #fffdf0;
+    }
+    .calc-group input:focus { border-color: var(--teal); }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .filter-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    th {
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    td.desc-col { text-align: right; }
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    tbody tr:hover { background: #f1f5f9; }
+    tbody tr.selected { background: #e0f2fe; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>واجهة البائع السريعة — الاستعلام والأسعار</h1>
+    <p>مخصصة للعرض والبيع في البازارات والأونلاين (بيانات الأسعار والتوفر فقط)</p>
+  </header>
+
+  <div class="container">
+    <div class="search-box">
+      <input id="searchInput" type="text" placeholder="ابحث بكود المنتج (SKU) أو الوصف أو اللون..." autocomplete="off" />
+      <button id="clearBtn" type="button">مسح</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- بطاقة المنتج -->
+      <div class="card">
+        <div class="card-title">
+          <span>بطاقة بيانات المنتج</span>
+          <span id="cardStatusBadge" class="badge badge-gray">جاهز للبحث</span>
+        </div>
+        <div id="productCardBody"></div>
+      </div>
+
+      <!-- حاسبة الخصم السريعة -->
+      <div class="card">
+        <div class="card-title">
+          <span>حاسبة الخصم السريعة</span>
+          <span id="calcBadge" class="badge badge-gray">—</span>
+        </div>
+        <div class="calc-group">
+          <label for="proposedPrice">السعر المقترح للعميل (ج.م)</label>
+          <input id="proposedPrice" type="number" min="0" step="1" placeholder="أدخل السعر المقترح..." />
+        </div>
+        <div class="kv-list">
+          <div class="kv-item">
+            <div class="kv-label">قيمة الخصم</div>
+            <div id="discountVal" class="kv-val">—</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">أقل سعر مسموح</div>
+            <div id="minPriceMirror" class="kv-val">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- جدول الأصناف المختصر -->
+    <div class="card">
+      <div class="card-title">
+        <span>قائمة الأصناف والأسعار (<span id="countLabel">0</span>)</span>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all">الكل</button>
+        <button class="filter-btn" data-filter="متوفر">متوفر</button>
+        <button class="filter-btn" data-filter="أوشك على النفاد">أوشك على النفاد</button>
+        <button class="filter-btn" data-filter="نفد">نفد</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>كود المنتج (SKU)</th>
+              <th>الوصف والألوان</th>
+              <th>المتاح</th>
+              <th>الحالة</th>
+              <th>السعر الرسمي</th>
+              <th>أقل سعر</th>
+            </tr>
+          </thead>
+          <tbody id="productsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [{"sku": "BAG-476", "desc": "دبدوب k \" احمر - بيج \"", "qty": 2, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-586", "desc": "كروس قماش صغيرة \" اسود - بيج \"", "qty": 2, "status": "أوشك على النفاد", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-425", "desc": "تتريز \" بنى - زيتى \"", "qty": 2, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-403", "desc": "كاجوال سامح", "qty": 0, "status": "نفد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-528", "desc": "فيكتبريا \" بنى - اسود - بيبى بلو \"", "qty": 3, "status": "أوشك على النفاد", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-559", "desc": "كروس مدلية لولى \" بنى - دهبى x \"", "qty": 2, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-598", "desc": "حريمى مسطرة \" بنى و اسود \"", "qty": 2, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-550", "desc": "كوتش كروس \" كشمير - بيبى بلو \"", "qty": 2, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-1632", "desc": "زارا قطقوطة", "qty": 0, "status": "نفد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-1648", "desc": "زارا كردون \" بينك - اسود - زيتى - بيج \"", "qty": 4, "status": "متوفر", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-1647", "desc": "كيان تطعيم \" بنى - احمر - سيلفر لامع \"", "qty": 3, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-1646", "desc": "الجوهرة \" بنى - ابيض x \"", "qty": 2, "status": "أوشك على النفاد", "price": 650.0, "maxDiscount": 100.0, "minPrice": 550.0}, {"sku": "BAG-3177", "desc": "مينى لوران", "qty": 0, "status": "نفد", "price": 700.0, "maxDiscount": 100.0, "minPrice": 600.0}, {"sku": "BAG-3166", "desc": "ريتش", "qty": 0, "status": "نفد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-3021", "desc": "ضرب نار \" اسود - دهبى \"", "qty": 2, "status": "أوشك على النفاد", "price": 650.0, "maxDiscount": 100.0, "minPrice": 550.0}, {"sku": "BAG-2583", "desc": "جريمى بيور \" بنى - بيج \"", "qty": 2, "status": "أوشك على النفاد", "price": 700.0, "maxDiscount": 100.0, "minPrice": 600.0}, {"sku": "BAG-12407", "desc": "برجندى - اسود", "qty": 2, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-12154", "desc": "اسود - احمر", "qty": 2, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-12601", "desc": "اسود", "qty": 1, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-1645", "desc": "لبنى", "qty": 1, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-1623", "desc": "اسود", "qty": 1, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-2405", "desc": "بنى - اسود - اسود", "qty": 3, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-2802", "desc": "ck \" بنى - اسود - اسود \"", "qty": 3, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-2801", "desc": "برادا \" بنى \"", "qty": 1, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-2102", "desc": "ايملى \" بنى \"", "qty": 1, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-leek1", "desc": "اسود", "qty": 1, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-sy2030", "desc": "اسود", "qty": 3, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}, {"sku": "BAG-lee001", "desc": "بينك - اوف وايت", "qty": 2, "status": "أوشك على النفاد", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-ss7151", "desc": "كشمير - اسود - بيبى بلو", "qty": 3, "status": "أوشك على النفاد", "price": 150.0, "maxDiscount": 30.0, "minPrice": 120.0}, {"sku": "BAG-lb001", "desc": "بينك", "qty": 1, "status": "أوشك على النفاد", "price": 150.0, "maxDiscount": 30.0, "minPrice": 120.0}, {"sku": "BAG-wag717", "desc": "اسود", "qty": 1, "status": "أوشك على النفاد", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-b001", "desc": "اسود - بنى", "qty": 2, "status": "أوشك على النفاد", "price": 250.0, "maxDiscount": 50.0, "minPrice": 200.0}, {"sku": "BAG-lv001", "desc": "lv \" شمواه اسود \"", "qty": 1, "status": "أوشك على النفاد", "price": 500.0, "maxDiscount": 100.0, "minPrice": 400.0}, {"sku": "BAG-lvg002", "desc": "g تشكيل \" اسود - بنى - دهبى \"", "qty": 3, "status": "أوشك على النفاد", "price": 350.0, "maxDiscount": 50.0, "minPrice": 300.0}];
+
+    const searchInput = document.getElementById("searchInput");
+    const clearBtn = document.getElementById("clearBtn");
+    const productCardBody = document.getElementById("productCardBody");
+    const cardStatusBadge = document.getElementById("cardStatusBadge");
+    const proposedPriceInput = document.getElementById("proposedPrice");
+    const discountVal = document.getElementById("discountVal");
+    const minPriceMirror = document.getElementById("minPriceMirror");
+    const calcBadge = document.getElementById("calcBadge");
+    const productsTableBody = document.getElementById("productsTableBody");
+    const countLabel = document.getElementById("countLabel");
+    const filterBtns = document.querySelectorAll(".filter-btn");
+
+    let currentFilter = "all";
+    let selectedProduct = PRODUCTS.length ? PRODUCTS[0] : null;
+
+    function fmtEGP(v) {
+      if (v === null || v === undefined || Number.isNaN(v)) return "مراجعة الإدارة";
+      return Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
+    }
+
+    function statusBadgeClass(status) {
+      if (status === "متوفر") return "badge-green";
+      if (status === "أوشك على النفاد") return "badge-amber";
+      return "badge-red";
+    }
+
+    function renderCard(product, queryText) {
+      if (!product) {
+        const msg = queryText ? "كود أو منتج غير موجود" : "أدخل كود المنتج (SKU) أو ابحث بالوصف للبدء";
+        cardStatusBadge.className = "badge " + (queryText ? "badge-red" : "badge-gray");
+        cardStatusBadge.textContent = queryText ? "غير موجود" : "جاهز للبحث";
+        productCardBody.innerHTML = `<div class="empty-state">${msg}</div>`;
+        minPriceMirror.textContent = "—";
+        updateCalculator();
+        return;
+      }
+
+      cardStatusBadge.className = "badge " + statusBadgeClass(product.status);
+      cardStatusBadge.textContent = product.status;
+
+      productCardBody.innerHTML = `
+        <div class="kv-list">
+          <div class="kv-item">
+            <div class="kv-label">كود المنتج (SKU)</div>
+            <div class="kv-val">${product.sku}</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">الكمية المتاحة حالياً</div>
+            <div class="kv-val">${product.qty} قطعة</div>
+          </div>
+          <div class="kv-item full">
+            <div class="kv-label">الوصف / الألوان / الموديل</div>
+            <div class="kv-val">${product.desc || "—"}</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">السعر الرسمي للبيع</div>
+            <div class="kv-val">${fmtEGP(product.price)}</div>
+          </div>
+          <div class="kv-item">
+            <div class="kv-label">أقصى حد للخصم المسموح</div>
+            <div class="kv-val">${fmtEGP(product.maxDiscount)}</div>
+          </div>
+          <div class="kv-item full highlight">
+            <div class="kv-label">أقل سعر ممكن للبيع</div>
+            <div class="kv-val">${fmtEGP(product.minPrice)}</div>
+          </div>
+        </div>
+      `;
+
+      minPriceMirror.textContent = fmtEGP(product.minPrice);
+      updateCalculator();
+    }
+
+    function updateCalculator() {
+      const raw = proposedPriceInput.value.trim();
+      if (!selectedProduct || selectedProduct.price === null || selectedProduct.minPrice === null || raw === "") {
+        discountVal.textContent = "—";
+        calcBadge.className = "badge badge-gray";
+        calcBadge.textContent = "—";
+        return;
+      }
+
+      const proposed = parseFloat(raw);
+      if (Number.isNaN(proposed)) return;
+
+      const disc = selectedProduct.price - proposed;
+      discountVal.textContent = fmtEGP(disc);
+
+      if (proposed >= selectedProduct.minPrice) {
+        calcBadge.className = "badge badge-green";
+        calcBadge.textContent = "مسموح";
+      } else {
+        const diff = selectedProduct.minPrice - proposed;
+        calcBadge.className = "badge badge-red";
+        calcBadge.textContent = `تجاوز الحد (-${diff.toFixed(0)} ج)`;
+      }
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const filtered = PRODUCTS.filter(p => {
+        const matchesFilter = currentFilter === "all" || p.status === currentFilter;
+        const matchesQuery = !q || p.sku.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+
+      countLabel.textContent = filtered.length;
+      productsTableBody.innerHTML = filtered.map(p => `
+        <tr data-sku="${p.sku}" class="${selectedProduct && selectedProduct.sku === p.sku ? "selected" : ""}">
+          <td><strong>${p.sku}</strong></td>
+          <td class="desc-col">${p.desc || "—"}</td>
+          <td>${p.qty}</td>
+          <td><span class="badge ${statusBadgeClass(p.status)}">${p.status}</span></td>
+          <td>${fmtEGP(p.price)}</td>
+          <td><strong>${fmtEGP(p.minPrice)}</strong></td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll("#productsTableBody tr").forEach(row => {
+        row.addEventListener("click", () => {
+          const sku = row.getAttribute("data-sku");
+          selectedProduct = PRODUCTS.find(x => x.sku === sku) || null;
+          renderCard(selectedProduct, searchInput.value.trim());
+          renderTable();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        selectedProduct = null;
+        renderCard(null, "");
+      } else {
+        const exact = PRODUCTS.find(p => p.sku.toLowerCase() === q);
+        const partial = exact || PRODUCTS.find(p => p.sku.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q));
+        selectedProduct = partial || null;
+        renderCard(selectedProduct, q);
+      }
+      renderTable();
+    });
+
+    clearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      proposedPriceInput.value = "";
+      selectedProduct = null;
+      renderCard(null, "");
+      renderTable();
+      searchInput.focus();
+    });
+
+    proposedPriceInput.addEventListener("input", updateCalculator);
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        filterBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter");
+        renderTable();
+      });
+    });
+
+    // Initial render
+    renderCard(selectedProduct, "");
+    renderTable();
+  </script>
+</body>
+</html>
